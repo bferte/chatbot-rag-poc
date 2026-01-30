@@ -1,0 +1,45 @@
+{
+  "chunking": {
+    "chunk_size": 500,
+    "chunk_overlap": 50,
+    "strategy": "fixed",
+    "min_chunk_size": 100,
+    "max_chunk_size": 1000
+  },
+  "search": {
+    "n_results": 3,
+    "similarity_threshold": 0.5,
+    "search_type": "similarity",
+    "rerank": false
+  },
+  "embeddings": {
+    "model": "paraphrase-multilingual-MiniLM-L12-v2",
+    "dimension": 384,
+    "normalize": true
+  },
+  "llm": {
+    "model": "llama3.2",
+    "temperature": 0.1,
+    "max_tokens": 1000,
+    "top_p": 0.9,
+    "timeout": 60
+  },
+  "detection": {
+    "enabled": false,
+    "text_density_threshold": 0.8,
+    "visual_complexity_threshold": 0.5,
+    "min_text_length": 100,
+    "prefer_vision_for_complex": true
+  },
+  "quality": {
+    "min_confidence": 0.6,
+    "enable_citations": true,
+    "enable_fact_checking": false,
+    "language": "fr"
+  },
+  "metadata": {
+    "last_updated": "2026-01-28T13:57:37.386975",
+    "version": "2.0",
+    "total_documents": 0
+  }
+}

@@ -1,0 +1,53 @@
+version: '3.8'
+
+services:
+  # Backend FastAPI
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: rag-backend
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app
+      - chroma-data:/app/chroma_db
+    environment:
+      - OLLAMA_HOST=http://host.docker.internal:11434
+    networks:
+      - rag-network
+    restart: unless-stopped
+    depends_on:
+      - ollama
+
+  # Ollama (optionnel si déjà installé localement)
+  ollama:
+    image: ollama/ollama:latest
+    container_name: rag-ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama-data:/root/.ollama
+    networks:
+      - rag-network
+    restart: unless-stopped
+
+  # Frontend (serveur HTTP simple)
+  frontend:
+    image: nginx:alpine
+    container_name: rag-frontend
+    ports:
+      - "3000:80"
+    volumes:
+      - ./frontend:/usr/share/nginx/html:ro
+    networks:
+      - rag-network
+    restart: unless-stopped
+
+volumes:
+  chroma-data:
+  ollama-data:
+
+networks:
+  rag-network:
+    driver: bridge

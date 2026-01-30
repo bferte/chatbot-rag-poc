@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chatbot RAG - POC</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <h1>🤖 Chatbot RAG - Proof of Concept</h1>
+            <p>Assistant intelligent avec Recherche Augmentée par Génération</p>
+        </header>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Sidebar - Gestion des documents -->
+            <aside class="sidebar">
+                <div class="sidebar-section">
+                    <h2>📚 Base de Connaissances</h2>
+                    
+                    <!-- Statistiques -->
+                    <div class="stats-box" id="stats">
+                        <div class="stat-item">
+                            <span class="stat-label">Documents:</span>
+                            <span class="stat-value" id="doc-count">0</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">Modèle:</span>
+                            <span class="stat-value" id="model-name">-</span>
+                        </div>
+                    </div>
+
+                    <!-- Upload de documents -->
+                    <div class="upload-section">
+                        <h3>📤 Ajouter un document</h3>
+                        <div class="file-input-wrapper">
+                            <input type="file" id="fileInput" accept=".pdf,.docx,.txt,.html,.htm,.png,.jpg,.jpeg">
+                            <button onclick="uploadFile()" class="btn btn-primary">
+                                📁 Uploader
+                            </button>
+                        </div>
+                        <p class="help-text">Formats: PDF, DOCX, TXT, HTML, Images</p>
+                    </div>
+
+                    <!-- Ajout de texte manuel -->
+                    <div class="text-section">
+                        <h3>✍️ Ajouter du texte</h3>
+                        <textarea id="manualText" placeholder="Collez votre texte ici..." rows="5"></textarea>
+                        <button onclick="addText()" class="btn btn-secondary">
+                            ➕ Ajouter
+                        </button>
+                    </div>
+
+                    <!-- Exemples pré-chargés -->
+                    <div class="examples-section">
+                        <h3>💡 Exemples</h3>
+                        <button onclick="loadExample()" class="btn btn-outline">
+                            Charger données d'exemple
+                        </button>
+                    </div>
+
+                    <!-- Reset -->
+                    <div class="reset-section">
+                        <button onclick="resetDatabase()" class="btn btn-danger">
+                            🗑️ Réinitialiser la base
+                        </button>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Chat Area -->
+            <main class="chat-container">
+                <div class="chat-header">
+                    <h2>💬 Chat</h2>
+                    <div class="header-buttons">
+                        <button onclick="window.open('admin.html', '_blank')" class="btn-icon" title="Back-Office">
+                            ⚙️
+                        </button>
+                        <button onclick="clearChat()" class="btn-icon" title="Effacer la conversation">
+                            🗑️
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Messages -->
+                <div class="chat-messages" id="chatMessages">
+                    <div class="message bot-message">
+                        <div class="message-content">
+                            <p>👋 Bonjour ! Je suis votre assistant RAG. Ajoutez des documents dans la barre latérale, puis posez-moi des questions sur leur contenu.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Input -->
+                <div class="chat-input-container">
+                    <input 
+                        type="text" 
+                        id="userInput" 
+                        placeholder="Posez votre question..." 
+                        onkeypress="handleKeyPress(event)"
+                    >
+                    <button onclick="sendMessage()" class="btn-send" id="sendBtn">
+                        ➤
+                    </button>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Toast notifications -->
+    <div id="toast" class="toast"></div>
+
+    <!-- Loading overlay -->
+    <div id="loadingOverlay" class="loading-overlay" style="display: none;">
+        <div class="spinner"></div>
+        <p>Traitement en cours...</p>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

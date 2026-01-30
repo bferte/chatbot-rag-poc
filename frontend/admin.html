@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Back-Office RAG - Configuration & KPIs</title>
+    <link rel="stylesheet" href="admin-style.css">
+</head>
+<body>
+    <div class="admin-container">
+        <!-- Header -->
+        <header class="admin-header">
+            <h1>⚙️ Back-Office RAG</h1>
+            <p>Configuration & Surveillance des Performances</p>
+            <div class="header-actions">
+                <button onclick="window.location.href='index.html'" class="btn btn-secondary">
+                    ← Retour au Chat
+                </button>
+                <button onclick="refreshAll()" class="btn btn-primary">
+                    🔄 Actualiser
+                </button>
+            </div>
+        </header>
+
+        <div class="admin-content">
+            <!-- Navigation Tabs -->
+            <nav class="tab-navigation">
+                <button class="tab-btn active" onclick="showTab('config')">
+                    ⚙️ Configuration
+                </button>
+                <button class="tab-btn" onclick="showTab('metrics')">
+                    📊 Métriques & KPIs
+                </button>
+                <button class="tab-btn" onclick="showTab('queries')">
+                    📝 Historique Requêtes
+                </button>
+                <button class="tab-btn" onclick="showTab('vector-db')">
+                📦 Base Vectorielle
+                </button>
+            </nav>
+
+            <!-- Tab: Configuration -->
+            <div id="tab-config" class="tab-content active">
+                <div class="config-grid">
+                    <!-- Chunking Configuration -->
+                    <section class="config-section">
+                        <h2>📄 Configuration du Chunking</h2>
+                        <p class="help-text">Paramètres de découpage du texte en morceaux</p>
+                        
+                        <div class="form-group">
+                            <label>Taille du Chunk (mots)</label>
+                            <input type="number" id="chunk_size" min="100" max="2000" step="50">
+                            <small>Nombre de mots par chunk (100-2000)</small>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Overlap (mots)</label>
+                            <input type="number" id="chunk_overlap" min="0" max="500" step="10">
+                            <small>Chevauchement entre chunks pour contexte</small>
+                        </div>
+                        
+                        <button onclick="saveChunkingConfig()" class="btn btn-primary">
+                            💾 Sauvegarder
+                        </button>
+                    </section>
+
+                    <!-- Search Configuration -->
+                    <section class="config-section">
+                        <h2>🔍 Configuration de la Recherche</h2>
+                        <p class="help-text">Paramètres de recherche sémantique</p>
+                        
+                        <div class="form-group">
+                            <label>Nombre de résultats</label>
+                            <input type="number" id="n_results" min="1" max="20">
+                            <small>Nombre de chunks à récupérer (1-20)</small>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Seuil de similarité</label>
+                            <input type="range" id="similarity_threshold" min="0" max="1" step="0.05">
+                            <span id="similarity_value">0.5</span>
+                            <small>Score minimum de similarité (0-1)</small>
+                        </div>
+                        
+                        <button onclick="saveSearchConfig()" class="btn btn-primary">
+                            💾 Sauvegarder
+                        </button>
+                    </section>
+
+                    <!-- LLM Configuration -->
+                    <section class="config-section">
+                        <h2>🤖 Configuration du LLM</h2>
+                        <p class="help-text">Paramètres du modèle de langage</p>
+                        
+                        <div class="form-group">
+                            <label>Modèle</label>
+                            <select id="llm_model">
+                                <option value="llama3.2">Llama 3.2 (2GB)</option>
+                                <option value="mistral">Mistral (4GB)</option>
+                                <option value="llama3">Llama 3 (4.7GB)</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Température</label>
+                            <input type="range" id="temperature" min="0" max="2" step="0.1">
+                            <span id="temperature_value">0.1</span>
+                            <small>Créativité (0=déterministe, 2=créatif)</small>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Tokens max</label>
+                            <input type="number" id="max_tokens" min="100" max="4000" step="100">
+                            <small>Longueur maximale de réponse</small>
+                        </div>
+                        
+                        <button onclick="saveLLMConfig()" class="btn btn-primary">
+                            💾 Sauvegarder
+                        </button>
+                    </section>
+
+                    <!-- Detection Configuration -->
+                    <section class="config-section">
+                        <h2>🧠 Détection Intelligente</h2>
+                        <p class="help-text">Paramètres de détection automatique</p>
+                        
+                        <div class="form-group">
+                            <label>
+                                <input type="checkbox" id="detection_enabled">
+                                Activer la détection intelligente
+                            </label>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Seuil densité texte</label>
+                            <input type="range" id="text_density_threshold" min="0" max="1" step="0.05">
+                            <span id="text_density_value">0.3</span>
+                            <small>% de texte pour déclencher OCR</small>
+                        </div>
+                        
+                        <button onclick="saveDetectionConfig()" class="btn btn-primary">
+                            💾 Sauvegarder
+                        </button>
+                    </section>
+                </div>
+
+                <div class="config-actions">
+                    <button onclick="resetConfig()" class="btn btn-danger">
+                        ⚠️ Réinitialiser aux valeurs par défaut
+                    </button>
+                </div>
+            </div>
+            <!-- Tab: visu base vectorielle -->
+            <div id="tab-vector-db" class="tab-content">
+            <div class="queries-header">
+                <h2>📦 Exploration de la Base Vectorielle</h2>
+                <p>Visualisez comment vos documents (images/textes) sont étiquetés et segmentés.</p>
+            </div>
+            <div class="table-container" style="background: white; border-radius: 10px; padding: 20px; margin-top: 20px;">
+                <table id="vector-table" style="width: 100%; border-collapse: collapse;">
+                    <thead>
+                        <tr style="text-align: left; border-bottom: 2px solid #eee;">
+                            <th>Fichier</th>
+                            <th>Méthode</th>
+                            <th>🏷️ Sujet (LLaVA)</th>
+                            <th>Aperçu</th>
+                        </tr>
+                    </thead>
+                    <tbody id="vector-list">
+                        </tbody>
+                </table>
+            </div>
+        </div>
+
+
+            <!-- Tab: Metrics & KPIs -->
+            <div id="tab-metrics" class="tab-content">
+                <div class="kpi-grid">
+                    <div class="kpi-card">
+                        <div class="kpi-icon">⚡</div>
+                        <div class="kpi-value" id="kpi-avg-response">--</div>
+                        <div class="kpi-label">Temps de réponse moyen</div>
+                    </div>
+                    
+                    <div class="kpi-card">
+                        <div class="kpi-icon">🎯</div>
+                        <div class="kpi-value" id="kpi-avg-confidence">--</div>
+                        <div class="kpi-label">Confiance moyenne</div>
+                    </div>
+                    
+                    <div class="kpi-card">
+                        <div class="kpi-icon">🎫</div>
+                        <div class="kpi-value" id="kpi-total-tokens">--</div>
+                        <div class="kpi-label">Tokens utilisés</div>
+                    </div>
+                    
+                    <div class="kpi-card">
+                        <div class="kpi-icon">✅</div>
+                        <div class="kpi-value" id="kpi-success-rate">--</div>
+                        <div class="kpi-label">Taux de succès</div>
+                    </div>
+                </div>
+
+                <div class="metrics-details">
+                    <section class="metric-section">
+                        <h3>📊 Statistiques détaillées</h3>
+                        <div id="detailed-stats" class="stats-grid">
+                            <!-- Sera rempli dynamiquement -->
+                        </div>
+                    </section>
+                </div>
+            </div>
+
+            <!-- Tab: Query History -->
+            <div id="tab-queries" class="tab-content">
+                <div class="queries-header">
+                    <h2>📝 Historique des requêtes</h2>
+                    <div class="queries-actions">
+                        <select id="query-limit" onchange="loadRecentQueries()">
+                            <option value="10">10 dernières</option>
+                            <option value="25">25 dernières</option>
+                            <option value="50">50 dernières</option>
+                        </select>
+                        <button onclick="clearMetrics()" class="btn btn-danger">
+                            🗑️ Effacer l'historique
+                        </button>
+                    </div>
+                </div>
+
+                <div id="queries-list" class="queries-list">
+                    <!-- Sera rempli dynamiquement -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast notifications -->
+    <div id="admin-toast" class="toast"></div>
+
+    <script src="admin-app.js"></script>
+    <div id="details-modal" class="admin-modal" style="display:none; position:fixed; z-index:1000; left:0; top:0; width:100%; height:100%; background:rgba(0,0,0,0.6);">
+    <div style="background:white; margin:10% auto; padding:20px; width:60%; border-radius:12px; box-shadow: 0 5px 15px rgba(0,0,0,0.3); position:relative;">
+        <span onclick="closeModal()" style="position:absolute; right:20px; top:10px; font-size:28px; cursor:pointer;">&times;</span>
+        <h2 id="modal-title" style="margin-bottom:15px; color:#4a5568;">Détails de l'extraction</h2>
+        <div id="modal-content" style="max-height:400px; overflow-y:auto; background:#f8fafc; padding:15px; border-radius:8px; white-space:pre-wrap; font-family:monospace; font-size:0.9em;">
+            </div>
+        <div style="margin-top:20px; text-align:right;">
+            <button onclick="closeModal()" class="btn btn-secondary">Fermer</button>
+        </div>
+    </div>
+</div>
+</body>
+</html>
